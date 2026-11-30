@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stejac\GuardedChatBundle\Tests\Integration;
 
+use Doctrine\Deprecations\Deprecation;
 use Stejac\GuardedChatBundle\Dto\ChatTranscriptFilter;
 use Stejac\GuardedChatBundle\Entity\ChatMessage;
 use Stejac\GuardedChatBundle\Entity\ChatPrompt;
@@ -17,6 +18,9 @@ use Symfony\Component\Uid\Uuid;
 
 final class RepositoryTest extends KernelTestCase
 {
+    /** Doctrine ORM 3.7 deprecates string sort directions (doctrine/orm#11313). */
+    private const string ORM_SORT_DIRECTION_DEPRECATION = 'https://github.com/doctrine/orm/issues/11313';
+
     private const string DAY = '2026-07-26T10:00:00+00:00';
 
     public function testDeletingSessionsPastTheCutoffTakesTheirMessagesAlong(): void
@@ -103,6 +107,27 @@ final class RepositoryTest extends KernelTestCase
         self::assertSame(3, $messages->countForTranscript($filter));
         // 'first' and 'second' share a timestamp: the id tie-break keeps them in insertion order.
         self::assertSame(['first', 'second', 'third'], array_map(static fn (ChatMessage $m): string => $m->getContent(), $messages->findForTranscript($filter)));
+    }
+
+    public function testOrderedQueriesPassASortDirection(): void
+    {
+        Deprecation::enableTrackingDeprecations();
+        Deprecation::withoutDeduplication();
+        $before = Deprecation::getTriggeredDeprecations()[self::ORM_SORT_DIRECTION_DEPRECATION] ?? 0;
+
+        $this->boot();
+        $sessions = $this->service(ChatSessionRepository::class);
+        $messages = $this->service(ChatMessageRepository::class);
+        $session = $this->session(self::DAY);
+        $messages->append($session, ChatRole::User, 'question', new \DateTimeImmutable('2026-07-26T10:00:00+00:00'));
+
+        $sessions->findRecent(5);
+        $sessions->findForTranscript(new ChatTranscriptFilter());
+        $messages->findForSession($session);
+        $messages->findFirstUserMessagesFor([$session]);
+        $messages->findForTranscript(new ChatTranscriptFilter());
+
+        self::assertSame($before, Deprecation::getTriggeredDeprecations()[self::ORM_SORT_DIRECTION_DEPRECATION] ?? 0);
     }
 
     public function testFindForSessionAndFirstQuestions(): void
