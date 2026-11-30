@@ -11,7 +11,9 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
@@ -69,6 +71,18 @@ final class TestKernel extends Kernel
 
     protected function build(ContainerBuilder $container): void
     {
+        // Symfony 8.2 defines cache.rate_limiter in RateLimiterBundle as a child of cache.app, which
+        // replaces the array pool configured below, so the counters would outlive a test and the
+        // next one would start rate limited. Pin it to an array pool before CachePoolPass (32) runs.
+        $container->addCompilerPass(new class implements CompilerPassInterface {
+            public function process(ContainerBuilder $container): void
+            {
+                if ($container->hasDefinition('cache.rate_limiter')) {
+                    $container->setDefinition('cache.rate_limiter', (new ChildDefinition('cache.adapter.array'))->addTag('cache.pool'));
+                }
+            }
+        }, PassConfig::TYPE_BEFORE_OPTIMIZATION, 64);
+
         // Tests read the bundle's services directly, so make every one of them public.
         $container->addCompilerPass(new class implements CompilerPassInterface {
             public function process(ContainerBuilder $container): void
