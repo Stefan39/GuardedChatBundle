@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Changed
 - Requires `doctrine/orm` 3.7 or later (was 3.3). The repositories pass `\SortDirection` to `orderBy()` and `addOrderBy()`, because Doctrine ORM 3.7 deprecates string sort directions; `\SortDirection` comes from `symfony/polyfill-php86`, which doctrine/orm 3.7 requires.
 
@@ -56,7 +58,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 - Chat widget: Stimulus controller (`assets/`, served by AssetMapper), overridable `@GuardedChat/widget.html.twig` with blocks, default stylesheet driven by CSS custom properties, English and German texts including the Art. 50 AI notice, a `verify` event as the hook for human verification, configurable action buttons.
 - README in English and German with demo GIF, a section on how the bundle relates to Symfony AI, and the Flex recipe sources under `docs/recipe/`.
 
-[Unreleased]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.0...v1.1.1
