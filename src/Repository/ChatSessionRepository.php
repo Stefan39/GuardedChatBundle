@@ -55,7 +55,7 @@ class ChatSessionRepository extends ServiceEntityRepository
     public function findRecent(int $limit): array
     {
         return $this->createQueryBuilder('s')
-            ->orderBy('s.createdAt', 'DESC')
+            ->orderBy('s.createdAt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
@@ -79,7 +79,7 @@ class ChatSessionRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('s');
         $this->applyTranscriptFilter($qb, $filter, 's');
 
-        $this->paginateTranscript($qb, $filter, 's', 'DESC');
+        $this->paginateTranscript($qb, $filter, 's', \SortDirection::Descending);
 
         return $qb->getQuery()->getResult();
     }

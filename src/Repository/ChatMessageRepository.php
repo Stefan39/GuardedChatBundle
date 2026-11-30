@@ -64,8 +64,8 @@ class ChatMessageRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('m')
             ->where('m.session = :session')
             ->setParameter('session', $session->getId(), UuidType::NAME)
-            ->orderBy('m.createdAt', 'ASC')
-            ->addOrderBy('m.id', 'ASC')
+            ->orderBy('m.createdAt', \SortDirection::Ascending)
+            ->addOrderBy('m.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -98,8 +98,8 @@ class ChatMessageRepository extends ServiceEntityRepository
             ->where($anySession)
             ->andWhere('m.role = :role')
             ->setParameter('role', ChatRole::User)
-            ->orderBy('m.createdAt', 'ASC')
-            ->addOrderBy('m.id', 'ASC')
+            ->orderBy('m.createdAt', \SortDirection::Ascending)
+            ->addOrderBy('m.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
@@ -126,7 +126,7 @@ class ChatMessageRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('m');
         $this->applyTranscriptFilter($qb, $filter, 'm');
 
-        $this->paginateTranscript($qb, $filter, 'm', 'ASC');
+        $this->paginateTranscript($qb, $filter, 'm', \SortDirection::Ascending);
 
         return $qb->select('m', 's')
             ->join('m.session', 's')

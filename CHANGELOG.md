@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+### Changed
+- Requires `doctrine/orm` 3.7 or later (was 3.3). The repositories pass `\SortDirection` to `orderBy()` and `addOrderBy()`, because Doctrine ORM 3.7 deprecates string sort directions; `\SortDirection` comes from `symfony/polyfill-php86`, which doctrine/orm 3.7 requires.
+
 ## [1.1.3] - 2026-11-30
 
 ### Fixed

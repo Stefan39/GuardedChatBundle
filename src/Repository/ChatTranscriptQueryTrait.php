@@ -35,7 +35,7 @@ trait ChatTranscriptQueryTrait
      * written by the same handler call (a question and its reply) can share a timestamp, and without
      * the tie-break pagination across such a pair returns duplicate or skipped rows.
      */
-    private function paginateTranscript(QueryBuilder $qb, ChatTranscriptFilter $filter, string $alias, string $orderDirection): QueryBuilder
+    private function paginateTranscript(QueryBuilder $qb, ChatTranscriptFilter $filter, string $alias, \SortDirection $orderDirection): QueryBuilder
     {
         return $qb
             ->orderBy("$alias.createdAt", $orderDirection)
