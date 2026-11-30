@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+### Fixed
+- The prepended Doctrine entity mapping no longer sets `alias`. DoctrineBundle 3.4 deprecates mapping aliases, and Doctrine ORM 3 no longer supports entity namespace aliases, so nothing used it.
+
 ## [1.1.2] - 2026-10-30
 
 ### Fixed

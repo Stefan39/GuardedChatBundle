@@ -254,7 +254,6 @@ final class GuardedChatBundle extends AbstractBundle
                 'is_bundle' => false,
                 'dir' => __DIR__.'/Entity',
                 'prefix' => 'Stejac\GuardedChatBundle\Entity',
-                'alias' => 'GuardedChat',
             ]]]]);
         }
 
