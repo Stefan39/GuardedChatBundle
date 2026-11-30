@@ -254,7 +254,6 @@ final class GuardedChatBundle extends AbstractBundle
                 'is_bundle' => false,
                 'dir' => __DIR__.'/Entity',
                 'prefix' => 'Stejac\GuardedChatBundle\Entity',
-                'alias' => 'GuardedChat',
             ]]]]);
         }
 
@@ -265,6 +264,8 @@ final class GuardedChatBundle extends AbstractBundle
         /** @var array<string, array{limit: mixed, interval: mixed}> $limits */
         $limits = array_map(static fn (array $default): array => ['limit' => $default[0], 'interval' => $default[1]], self::RATE_LIMIT_DEFAULTS);
         foreach ($builder->getExtensionConfig('guarded_chat') as $rawConfig) {
+            // Typed as array<string, mixed> up to Symfony 8.1 and as mixed since 8.2.
+            /** @var array<string, mixed> $rawConfig */
             $overrides = \is_array($rawConfig['rate_limits'] ?? null) ? $rawConfig['rate_limits'] : [];
             foreach (array_keys(self::RATE_LIMIT_DEFAULTS) as $name) {
                 $override = \is_array($overrides[$name] ?? null) ? $overrides[$name] : [];
