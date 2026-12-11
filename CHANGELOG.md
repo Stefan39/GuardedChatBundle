@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
 ### Changed
 - Requires `doctrine/dbal` 4.3 or later and `doctrine/doctrine-bundle` 2.18 or later (was DBAL 3.8 through doctrine/orm, DoctrineBundle 2.13). `chat_message.context_snippet_ids` is mapped with DBAL's `jsonb` type instead of the `json` type with the `jsonb` option, which DBAL 4.3 deprecates. The DDL stays the same, so `doctrine:migrations:diff` stays empty.
 - DBAL 4 still reads JSONB columns back as `json` with the `jsonb` option and then reports that deprecation itself, for example during `doctrine:migrations:diff`. DBAL 5 maps them to `jsonb`; to get that behaviour now, set `doctrine.dbal.mapping_types.jsonb: jsonb`.
@@ -66,7 +68,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 - Chat widget: Stimulus controller (`assets/`, served by AssetMapper), overridable `@GuardedChat/widget.html.twig` with blocks, default stylesheet driven by CSS custom properties, English and German texts including the Art. 50 AI notice, a `verify` event as the hook for human verification, configurable action buttons.
 - README in English and German with demo GIF, a section on how the bundle relates to Symfony AI, and the Flex recipe sources under `docs/recipe/`.
 
-[Unreleased]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/Stefan39/GuardedChatBundle/compare/v1.1.1...v1.1.2
