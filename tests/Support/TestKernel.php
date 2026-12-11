@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stejac\GuardedChatBundle\Tests\Support;
 
+use Composer\InstalledVersions;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Stejac\GuardedChatBundle\GuardedChatBundle;
 use Symfony\AI\Platform\Bridge\Generic\Factory;
@@ -124,11 +125,15 @@ final class TestKernel extends Kernel
             'translator' => ['enabled' => true],
             'messenger' => ['enabled' => true],
             'cache' => ['pools' => ['cache.rate_limiter' => ['adapter' => 'cache.adapter.array']]],
+            // Symfony 7.4 deprecates leaving the constructor extractor unset; the bundle needs no property info.
+            'property_info' => ['enabled' => false],
         ]);
         $container->extension('twig', ['strict_variables' => true]);
         $container->extension('doctrine', [
-            'dbal' => null === $this->databaseUrl ? ['driver' => 'pdo_sqlite', 'memory' => true] : ['url' => $this->databaseUrl],
-            'orm' => [],
+            // DBAL 4 reads JSONB columns back as JSON with the deprecated jsonb option; DBAL 5 maps them to JSONB.
+            'dbal' => (null === $this->databaseUrl ? ['driver' => 'pdo_sqlite', 'memory' => true] : ['url' => $this->databaseUrl])
+                + ['mapping_types' => ['jsonb' => 'jsonb']],
+            'orm' => self::ormConfig(),
         ]);
         $container->extension('guarded_chat', array_replace([
             'platform' => 'test.platform',
@@ -149,6 +154,32 @@ final class TestKernel extends Kernel
         if (null !== $this->containerHook) {
             ($this->containerHook)($builder);
         }
+    }
+
+    /**
+     * Opts into the defaults newer Doctrine versions deprecate leaving unset, where the installed
+     * version still has the switch.
+     *
+     * @return array<string, mixed>
+     */
+    private static function ormConfig(): array
+    {
+        $orm = [];
+        // DoctrineBundle 2 deprecates the enabled default; 3 only accepts false and deprecates the option.
+        if (self::installedBelow('doctrine/doctrine-bundle', '3.0')) {
+            $orm['controller_resolver'] = ['auto_mapping' => false];
+        }
+        // ORM 3.8 deprecates schema generation without the schema editor API; older versions lack the switch.
+        if (!self::installedBelow('doctrine/orm', '3.8')) {
+            $orm['use_schema_editor_api'] = true;
+        }
+
+        return $orm;
+    }
+
+    private static function installedBelow(string $package, string $version): bool
+    {
+        return version_compare((string) InstalledVersions::getVersion($package), $version, '<');
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

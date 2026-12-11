@@ -49,7 +49,7 @@ class ChatMessage
      *
      * @var list<string>|null
      */
-    #[ORM\Column(name: 'context_snippet_ids', type: Types::JSON, nullable: true, options: ['jsonb' => true])]
+    #[ORM\Column(name: 'context_snippet_ids', type: Types::JSONB, nullable: true)]
     private ?array $contextSnippetIds;
 
     /** @param list<string>|null $contextSnippetIds */
