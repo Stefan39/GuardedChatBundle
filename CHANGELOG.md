@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+### Changed
+- Requires `doctrine/dbal` 4.3 or later and `doctrine/doctrine-bundle` 2.18 or later (was DBAL 3.8 through doctrine/orm, DoctrineBundle 2.13). `chat_message.context_snippet_ids` is mapped with DBAL's `jsonb` type instead of the `json` type with the `jsonb` option, which DBAL 4.3 deprecates. The DDL stays the same, so `doctrine:migrations:diff` stays empty.
+- DBAL 4 still reads JSONB columns back as `json` with the `jsonb` option and then reports that deprecation itself, for example during `doctrine:migrations:diff`. DBAL 5 maps them to `jsonb`; to get that behaviour now, set `doctrine.dbal.mapping_types.jsonb: jsonb`.
+- The test suite fails on any deprecation, including those Doctrine reports, in both the lowest and the highest dependency set.
+
+### Fixed
+- Looking up the chat session no longer triggers Doctrine ORM 3.7's deprecation of a null lock mode, which DoctrineBundle 2's repository proxy passes on.
+
 ## [1.2.0] - 2026-11-30
 
 ### Changed

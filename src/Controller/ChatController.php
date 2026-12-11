@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stejac\GuardedChatBundle\Controller;
 
+use Doctrine\DBAL\LockMode;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Stejac\GuardedChatBundle\Dto\ChatMessageRequest;
@@ -165,7 +166,8 @@ final readonly class ChatController
             return new JsonResponse(['error' => 'invalid_token'], Response::HTTP_UNAUTHORIZED);
         }
 
-        $session = $this->sessions->find($sessionId);
+        // DoctrineBundle 2's repository proxy turns an omitted lock mode into null, which ORM 3.7 deprecates.
+        $session = $this->sessions->find($sessionId, LockMode::NONE);
         if (!$session instanceof ChatSession || $session->isExpired($now, $this->limits)) {
             return new JsonResponse(['error' => 'session_expired'], Response::HTTP_UNAUTHORIZED);
         }
