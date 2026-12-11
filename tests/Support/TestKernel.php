@@ -84,6 +84,17 @@ final class TestKernel extends Kernel
             }
         }, PassConfig::TYPE_BEFORE_OPTIMIZATION, 64);
 
+        // ORM 3.8 deprecates schema generation without the schema editor API. Set it on the ORM
+        // configuration itself: DoctrineBundle offers the switch only from 3.4, which needs PHP 8.4.
+        if (!self::installedBelow('doctrine/orm', '3.8')) {
+            $container->addCompilerPass(new class implements CompilerPassInterface {
+                public function process(ContainerBuilder $container): void
+                {
+                    $container->getDefinition('doctrine.orm.default_configuration')->addMethodCall('setUseSchemaEditorApi', [true]);
+                }
+            });
+        }
+
         // Tests read the bundle's services directly, so make every one of them public.
         $container->addCompilerPass(new class implements CompilerPassInterface {
             public function process(ContainerBuilder $container): void
@@ -157,24 +168,14 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * Opts into the defaults newer Doctrine versions deprecate leaving unset, where the installed
-     * version still has the switch.
+     * Opts into the default DoctrineBundle 2 deprecates leaving unset; DoctrineBundle 3 only
+     * accepts it disabled and deprecates the switch.
      *
      * @return array<string, mixed>
      */
     private static function ormConfig(): array
     {
-        $orm = [];
-        // DoctrineBundle 2 deprecates the enabled default; 3 only accepts false and deprecates the option.
-        if (self::installedBelow('doctrine/doctrine-bundle', '3.0')) {
-            $orm['controller_resolver'] = ['auto_mapping' => false];
-        }
-        // ORM 3.8 deprecates schema generation without the schema editor API; older versions lack the switch.
-        if (!self::installedBelow('doctrine/orm', '3.8')) {
-            $orm['use_schema_editor_api'] = true;
-        }
-
-        return $orm;
+        return self::installedBelow('doctrine/doctrine-bundle', '3.0') ? ['controller_resolver' => ['auto_mapping' => false]] : [];
     }
 
     private static function installedBelow(string $package, string $version): bool
